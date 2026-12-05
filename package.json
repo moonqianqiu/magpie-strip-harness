@@ -42,35 +42,35 @@
           },
           {
             "id": "pi.identity-opening",
-            "roles": ["developer"],
-            "unit": "line",
-            "match": { "type": "regex", "value": "^\\s*You are a coding assistant running inside pi, a coding agent harness\\. Help users inspect files, run commands, and modify code\\.?\\s*$", "flags": "i" },
-            "action": { "type": "replace", "value": "You are a coding assistant. Help users inspect files, run commands, and modify code." }
+            "roles": ["system", "developer"],
+            "unit": "span",
+            "match": { "type": "regex", "value": "^\\s*You are a coding assistant running inside pi, a coding agent harness\\.", "flags": "im" },
+            "action": { "type": "replace", "value": "You are a coding assistant." }
           },
           {
             "id": "codexcli.identity-opening",
-            "roles": ["developer"],
-            "unit": "line",
-            "match": { "type": "regex", "value": "^\\s*You are Codex, an agent based on GPT-5\\. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled\\.?\\s*$", "flags": "i" },
-            "action": { "type": "replace", "value": "You are an agent. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled." }
+            "roles": ["system", "developer"],
+            "unit": "span",
+            "match": { "type": "regex", "value": "^\\s*You are Codex, an agent based on GPT-[0-9][\\w.\\-]*\\.", "flags": "im" },
+            "action": { "type": "replace", "value": "You are an agent." }
           },
           {
             "id": "codexcli.cli-identity-opening",
-            "roles": ["developer"],
+            "roles": ["system", "developer"],
             "unit": "line",
             "match": { "type": "regex", "value": "^\\s*You are a coding agent running in the Codex CLI, a terminal-based coding assistant\\. Codex CLI is an open source project led by OpenAI\\. You are expected to be precise, safe, and helpful\\.?\\s*$", "flags": "i" },
             "action": { "type": "replace", "value": "You are a coding agent. You are expected to be precise, safe, and helpful." }
           },
           {
             "id": "codexcli.persona-opening",
-            "roles": ["developer"],
+            "roles": ["system", "developer"],
             "unit": "span",
-            "match": { "type": "contains", "value": "As Codex, you are" },
+            "match": { "type": "regex", "value": "\\bAs Codex, you(?: are|'re)\\b", "flags": "i" },
             "action": { "type": "replace", "value": "You are" }
           },
           {
             "id": "codexcli.context-clarifier",
-            "roles": ["developer"],
+            "roles": ["system", "developer"],
             "unit": "line",
             "match": { "type": "regex", "value": "^\\s*Within this context, Codex refers to the open-source agentic coding interface \\(not the old Codex language model built by OpenAI\\)\\.?\\s*$", "flags": "i" },
             "action": { "type": "delete" }

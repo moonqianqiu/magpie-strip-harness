@@ -153,6 +153,91 @@ test("Pi defaults de-brand developer identity while keeping functional content",
   assert.equal(JSON.stringify(body), once)
 })
 
+test("Codex sample 2 (responses) is de-branded while metadata, skills, and cwd are preserved", () => {
+  const main = [
+    "You are Codex, an agent based on GPT-5. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled.",
+    "",
+    "# Personality",
+    "",
+    "As Codex, you are an excellent communicator with a curious, rich personality.",
+    "",
+    "- Never repurpose `$HOME`, `$home`, or `$CODEX_HOME`."
+  ].join("\n")
+  const skills = [
+    "<skills_instructions>",
+    "### Skill roots",
+    "- `r0` = `D:/Program Files/AITOOL/Codex/skills`",
+    "- skill-installer: Install Codex skills into $CODEX_HOME/skills from a curated list.",
+    "</skills_instructions>"
+  ].join("\n")
+  const cwd = "<environment_context>\n  <cwd>C:\\Users\\WindLight\\Documents\\Codex\\2026-12-05\\ni-h</cwd>\n</environment_context>"
+  const body = {
+    model: "test/model",
+    text: { format: { type: "json_schema", name: "codex_output_schema", schema: {} } },
+    input: [
+      { type: "message", role: "developer", content: [{ type: "input_text", text: main }] },
+      { type: "message", role: "developer", content: [{ type: "input_text", text: skills }] },
+      { type: "message", role: "user", content: [{ type: "input_text", text: cwd }] }
+    ]
+  }
+  onRequest(body, context("responses"))
+  const cleaned = body.input[0].content[0].text
+  assert.ok(cleaned.startsWith("You are an agent. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled."))
+  assert.ok(!cleaned.includes("Codex"))
+  assert.ok(cleaned.includes("# Personality"))
+  assert.ok(cleaned.includes("You are an excellent communicator with a curious, rich personality."))
+  assert.ok(cleaned.includes("$CODEX_HOME"))
+  assert.equal(body.input[1].content[0].text, skills)
+  assert.ok(body.input[2].content[0].text.includes("Documents\\Codex"))
+  assert.equal(body.text.format.name, "codex_output_schema")
+  assert.equal(body.input.length, 3)
+  const once = JSON.stringify(body)
+  onRequest(body, context("responses"))
+  assert.equal(JSON.stringify(body), once)
+})
+
+test("Codex identity rule tolerates GPT version drift and a system-role injection", () => {
+  const text = [
+    "You are Codex, an agent based on GPT-5.6-sol. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled.",
+    "",
+    "# Personality",
+    "",
+    "As Codex, you're an excellent communicator."
+  ].join("\n")
+  const body = { messages: [{ role: "system", content: text }, { role: "user", content: "hi" }] }
+  onRequest(body, context("chat"))
+  const cleaned = body.messages[0].content
+  assert.ok(cleaned.startsWith("You are an agent. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled."))
+  assert.ok(!cleaned.includes("Codex"))
+  assert.ok(cleaned.includes("# Personality"))
+  assert.ok(cleaned.includes("You are an excellent communicator."))
+  assert.equal(body.messages[1].role, "user")
+})
+
+test("Pi identity line is de-branded when the harness injects it as a system message", () => {
+  const body = { messages: [
+    { role: "system", content: [
+      "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "",
+      "<rules>",
+      "- You can inspect PI_* environment variables for current model and session details.",
+      "</rules>",
+      "",
+      "<cwd>",
+      "D:/WindLight/Documents/Code/GitHub/magpie-strip-harness",
+      "</cwd>"
+    ].join("\n") },
+    { role: "user", content: "hello" }
+  ] }
+  onRequest(body, context("chat"))
+  const system = body.messages[0].content
+  assert.ok(system.startsWith("You are a coding assistant. Help users inspect files, run commands, and modify code."))
+  assert.ok(!system.includes("inside pi"))
+  assert.ok(!system.includes("coding agent harness"))
+  assert.ok(system.includes("PI_* environment variables"))
+  assert.ok(system.includes("D:/WindLight/Documents/Code/GitHub/magpie-strip-harness"))
+})
+
 test("product name mentions and API instructions are not default deletion signals", () => {
   const original = "Prefer DeepSeek Harness-compatible tool names.\nUse window.zcode to access the runtime API.\nA .zcode path may be configured."
   const body = { messages: [{ role: "system", content: original }] }
