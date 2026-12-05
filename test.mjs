@@ -238,6 +238,15 @@ test("Pi identity line is de-branded when the harness injects it as a system mes
   assert.ok(system.includes("D:/WindLight/Documents/Code/GitHub/magpie-strip-harness"))
 })
 
+test("span identity rules do not consume a preceding blank line", () => {
+  const piBody = { messages: [{ role: "system", content: "Header\n\nYou are a coding assistant running inside pi, a coding agent harness. Keep." }] }
+  onRequest(piBody, context("chat"))
+  assert.equal(piBody.messages[0].content, "Header\n\nYou are a coding assistant. Keep.")
+  const codexBody = { messages: [{ role: "system", content: "Header\n\nYou are Codex, an agent based on GPT-5.6-sol. Keep." }] }
+  onRequest(codexBody, context("chat"))
+  assert.equal(codexBody.messages[0].content, "Header\n\nYou are an agent. Keep.")
+})
+
 test("product name mentions and API instructions are not default deletion signals", () => {
   const original = "Prefer DeepSeek Harness-compatible tool names.\nUse window.zcode to access the runtime API.\nA .zcode path may be configured."
   const body = { messages: [{ role: "system", content: original }] }

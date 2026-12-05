@@ -44,14 +44,14 @@
             "id": "pi.identity-opening",
             "roles": ["system", "developer"],
             "unit": "span",
-            "match": { "type": "regex", "value": "^\\s*You are a coding assistant running inside pi, a coding agent harness\\.", "flags": "im" },
+            "match": { "type": "regex", "value": "^[^\\S\\r\\n]*You are a coding assistant running inside pi, a coding agent harness\\.", "flags": "im" },
             "action": { "type": "replace", "value": "You are a coding assistant." }
           },
           {
             "id": "codexcli.identity-opening",
             "roles": ["system", "developer"],
             "unit": "span",
-            "match": { "type": "regex", "value": "^\\s*You are Codex, an agent based on GPT-[0-9][\\w.\\-]*\\.", "flags": "im" },
+            "match": { "type": "regex", "value": "^[^\\S\\r\\n]*You are Codex, an agent based on GPT-[0-9][\\w.\\-]*\\.", "flags": "im" },
             "action": { "type": "replace", "value": "You are an agent." }
           },
           {
